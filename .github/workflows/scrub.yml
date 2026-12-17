@@ -1,0 +1,16 @@
+name: Scrub scan
+
+# Calls the reusable scrub-scan workflow hosted in this repository.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scrub-scan:
+    name: Scrub scan
+    uses: ./.github/workflows/scrub-scan.yml

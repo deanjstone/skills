@@ -1,0 +1,20 @@
+# The scrub rules for this repository: the shared public-safe rules
+# (scripts/public-safe.gitleaks.toml) plus repo-specific allowlists. Run
+# `bash scripts/scrub-scan.sh`; it exits non-zero on a hit and never prints a value.
+# A skill that needs a private value reads it at run time by key name; none is stored here.
+title = "skills scrub rules"
+
+[extend]
+path = "scripts/public-safe.gitleaks.toml"
+
+# skills-lock.json holds a 64-character SHA-256 content hash per skill: not a Cloudflare id.
+# Only that one rule is silenced there; an email or address in the file is still caught.
+[[allowlists]]
+description = "Content hashes in the lock file"
+targetRules = ["cloudflare-id"]
+paths = ['''skills-lock\.json$''']
+
+[[allowlists]]
+description = "Upstream example address in the imported mcp-builder reference (kept verbatim)"
+targetRules = ["personal-email"]
+paths = ['''skills/mcp-builder/reference/node_mcp_server_v2\.md$''']
