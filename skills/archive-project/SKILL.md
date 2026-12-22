@@ -2,8 +2,8 @@
 name: archive-project
 description: >
   Archive an active project: write an archived-status CLAUDE.md with successor info, commit,
-  optionally push and archive on GitHub, move to an archive folder. Use for "archive <project>",
-  "retire <project>", "move <project> to archive", or decommissioning a project.
+  optionally push and archive on GitHub, move to ~/repos/archive/. Use for "archive <project>", "retire <project>", "move <project> to archive",
+  or decommissioning a project.
 disable-model-invocation: true
 ---
 
@@ -31,7 +31,7 @@ Use `AskUserQuestion` to confirm which project to archive.
 Ask two questions in a single `AskUserQuestion` call:
 
 - **Reason:** Superseded / Abandoned / Completed / Other
-- **Successor:** Name of successor project or repo or "None"
+- **Successor:** Name of successor project or repo (e.g. `~/repos/argus/apps/memory-mcp`), or "None"
 
 ### 3. Determine CLAUDE.md action
 
@@ -99,7 +99,7 @@ git -C ~/repos/<name> remote get-url origin 2>/dev/null
 the same remote URL:
 
 ```bash
-# derive successor dir — handle both ~/repos/<x> and a path inside a monorepo
+# derive successor dir — handle both ~/repos/<x> and ~/repos/argus/packages/<x> forms
 git -C <successor-path> remote get-url origin 2>/dev/null
 ```
 
@@ -125,10 +125,10 @@ If push → `git -C ~/repos/<name> push`
 **Before archiving: close out any tracking issue with its resolution comment first.** GitHub
 locks *all* issues on an archived repo read-only — you cannot comment on or close an issue
 (including the one tracking this very archival) once `gh repo archive` has run. If a GitHub
-issue is driving this archival (e.g. a decommission ticket), post its resolution
-comment and close it **before** this step, not after. Getting the order wrong means
-running `gh api -X PATCH repos/<owner>/<repo> -f archived=false` to unarchive, closing the
-issues properly, then re-archiving.
+issue is driving this archival (e.g. a `/todo`-filed decommission ticket), post its resolution
+comment and close it **before** this step, not after. Hit exactly this ordering bug archiving
+`argus-wiki` (2026-08-09) — had to `gh api -X PATCH repos/<owner>/<repo> -f archived=false` to
+unarchive, close the issues properly, then re-archive.
 
 If archive on GitHub → confirm once more (destructive, irreversible) then:
 

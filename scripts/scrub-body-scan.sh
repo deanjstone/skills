@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Post-time body scan backstop for GitHub issue, PR and comment events:
+# Post-time body scan backstop for GitHub issue, PR and comment events (config#2090, private/4):
 # reads the webhook payload from --event-path as a file (never interpolating body text into a
 # shell command), scans it with scripts/scrub-scan.sh --file, hides (minimises) a matching
 # comment or flags a matching issue/PR, and alerts the owner. Acts after posting: a backstop,

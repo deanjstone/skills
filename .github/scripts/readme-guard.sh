@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# README guard: fail a change that alters setup, commands, config or
+# README guard (argus-config#1147): fail a change that alters setup, commands, config or
 # deploy but neither touches a README nor says why it needs none.
 #
 # Reads the changed paths on stdin, one per line. The text to search for a waiver is in
@@ -24,8 +24,9 @@
 # checked box; HTML comments are ignored, and the template's `<reason>` placeholder is not
 # a reason).
 #
-# Dependencies: bash, git, jq, perl. The workflow that runs it is
-# .github/workflows/readme-guard.yml.
+# Vendored byte-for-byte into every active repo (dependencies: bash, git, jq, perl). The
+# source of truth is deanjstone/argus-config, .github/scripts/readme-guard.sh and
+# .github/workflows/readme-guard.yml; change them there and re-copy.
 
 set -euo pipefail
 

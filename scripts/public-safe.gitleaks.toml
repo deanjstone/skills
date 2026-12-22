@@ -1,12 +1,14 @@
-# The scrub rules for a public repo's tree: gitleaks' default rules plus personal-data rules
-# (personal-provider email, tailnet hostname and address, LAN address, AU mobile, Cloudflare ids).
-# Private values live in a secrets manager, read by key name, never in a tree.
+# The scrub rules `scripts/repo-readiness.sh` point 5 runs on a new public repo's
+# default-branch tree (argus-config#1429): gitleaks' default rules plus the personal-data
+# rules of the homelab/464 public-flip audit (personal-provider email, tailnet hostname and
+# address, LAN address, AU mobile, Cloudflare ids). Same rules as skills/.gitleaks.toml.
+# Private values live in Bitwarden Secrets Manager, named `<REPO>_<KEY>`, never in a tree.
 #
 # Each allowlist sits inside the rule it silences (`[[rules.allowlists]]`), never in a global
 # `[[allowlists]]`: gitleaks copies a rule with its allowlists into a config that extends this file
 # but drops the file's global allowlists, so a global one would work here and silently not in a
 # repo's own `.gitleaks.toml`. An allowlist names the one class it lets through, so an email or an
-# address in the same file or line is still caught.
+# address in the same file or line is still caught (argus-config#1571).
 title = "public-safe scrub rules"
 
 [extend]
@@ -31,7 +33,7 @@ description = "A versioned module or URL specifier (web@0.js in /web@0/web@0.js,
 regexes = ['''[a-z][a-z0-9-]*@[0-9][0-9.]*\.(?:js|mjs|cjs|css|json|ts)\b''']
 
 [[rules.allowlists]]
-description = "A systemd unit instance name (unit@instance.timer) is not an email: the last label is a unit type, never a TLD"
+description = "A systemd unit instance name (loop-wake@homelab.timer) is not an email: the last label is a unit type, never a TLD"
 regexes = ['''^[^@]+@[A-Za-z0-9.-]+\.(?:service|timer|socket|path|mount|automount|target|slice|scope|swap)$''']
 
 [[rules.allowlists]]
@@ -117,7 +119,7 @@ regexTarget = "line"
 regexes = ['''(?i)sha[-_]?256''']
 
 # generic-api-key is gitleaks' default rule, restated here only to add the stamp-path allowlist: a
-# checksum in a generated stamp JSON reads as a key (stamps/ui-sdk-vendor.json),
+# checksum in a generated stamp JSON reads as a key (stamps/ui-sdk-vendor.json, argus-config#1571 style),
 # and cloudflare-id already exempts those paths. Regex, keywords, entropy and the default allowlists
 # are copied from gitleaks 8.30.1 unchanged; the one addition is the stamp-path allowlist.
 [[rules]]

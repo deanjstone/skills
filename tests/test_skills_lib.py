@@ -172,7 +172,7 @@ class CheckTests(unittest.TestCase):
 
     def test_private_marker_fails(self):
         def setup(r):
-            files = {"SKILL.md": (SKILL.format(name="demo") + "see /mnt/c/Users/someone/x\n").encode()}
+            files = {"SKILL.md": (SKILL.format(name="demo") + "see /home/deanj/x\n").encode()}
             make_repo(r, files=files)
 
         errors, _ = self.run_check(setup)
@@ -326,7 +326,7 @@ class AuthoredTests(unittest.TestCase):
     def test_authored_skill_is_screened_for_private_markers(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            self.make_authored(root, text=SKILL.format(name="mine") + "see /mnt/c/Users/someone/notes\n")
+            self.make_authored(root, text=SKILL.format(name="mine") + "see /home/deanj/notes\n")
             errors, _ = lib.check(root)
             self.assertTrue(any("private" in e.lower() for e in errors), errors)
 
@@ -343,7 +343,7 @@ class PrivacyToggleTests(unittest.TestCase):
     """The private-marker check is a per-repo setting: on by default, off via skills-config.json."""
 
     def repo_with_private_text(self, root, config=None):
-        files = {"SKILL.md": (SKILL.format(name="demo") + "see /mnt/c/Users/someone/notes\n").encode()}
+        files = {"SKILL.md": (SKILL.format(name="demo") + "see /home/deanj/notes\n").encode()}
         make_repo(root, files=files)
         if config is not None:
             (root / "skills-config.json").write_text(json.dumps(config))
@@ -373,7 +373,7 @@ class PrivacyToggleTests(unittest.TestCase):
             self.assertEqual(lib.check(root, privacy=False), ([], []))
 
     def test_markers_stay_defined_for_reuse(self):
-        self.assertIn("/mnt/c/Users/", lib.PRIVATE_MARKERS)
+        self.assertIn("/home/deanj", lib.PRIVATE_MARKERS)
         self.assertTrue(callable(lib.load_config))
         self.assertTrue(lib.load_config(Path("/nonexistent"))["privacyCheck"])
 

@@ -1,7 +1,8 @@
-"""The reusable scrub-scan workflows a public repository calls.
+"""The reusable scrub-scan workflows a public repository calls (skills/42, config#2093).
 
 A public repository cannot call a reusable workflow stored in a private one, so the scan gate and
-the post-time body scan are hosted here. These tests pin what a caller needs: both workflows declare `workflow_call`, they resolve their own tools from the
+the post-time body scan are hosted here until agent-guardrails exists. These tests pin what a
+caller needs: both workflows declare `workflow_call`, they resolve their own tools from the
 repository they live in, the scripts they stage exist, and this repository calls the scan itself.
 """
 
@@ -31,8 +32,8 @@ class ReusableScanWorkflowTests(unittest.TestCase):
         self.assertIn("workflow_call", triggers(yaml.safe_load(BODY_WORKFLOW.read_text())))
 
     def test_both_check_out_their_own_source_not_the_caller(self):
-        # github.workflow_ref names the CALLER on a workflow_call, so a tools checkout keyed on
-        # it fetches the caller repo and scripts/scrub-scan.sh is missing. The job
+        # skills/45: github.workflow_ref names the CALLER on a workflow_call, so the tools
+        # checkout fetched the caller repo and scripts/scrub-scan.sh was missing. The job
         # context's workflow_* properties name the workflow file that defines the job.
         for path in (SCAN_WORKFLOW, BODY_WORKFLOW):
             with self.subTest(workflow=path.name):
@@ -93,10 +94,10 @@ class ReusableScanWorkflowTests(unittest.TestCase):
 
     def test_neither_workflow_hard_codes_a_private_repository(self):
         # The workflows resolve their source from the job context, so no private repo is baked in.
-        # Example comments may name this repo; no other repo of the owner's may appear.
+        # Example comments may name this public repo; private source repos must not appear.
         for path in (SCAN_WORKFLOW, BODY_WORKFLOW):
             text = path.read_text()
-            self.assertNotRegex(text, r"deanjstone(-hl)?/(?!skills\b)", path.name)
+            self.assertNotRegex(text, r"deanjstone(-hl)?/(config|argus|homelab|private|wiki|frontend)\b", path.name)
 
 
 class CallerTests(unittest.TestCase):
@@ -122,6 +123,7 @@ class ReadmeTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text()
         self.assertIn("scrub-scan.yml", readme)
         self.assertIn("scrub-body-scan.yml", readme)
+        self.assertIn("agent-guardrails", readme)
 
 
 if __name__ == "__main__":

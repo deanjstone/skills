@@ -1,6 +1,7 @@
 name: Scrub scan
 
-# Calls the reusable scrub-scan workflow hosted in this repository.
+# Calls the reusable scrub-scan workflow hosted in this repository (temporary home;
+# moves to agent-guardrails when it exists). Refs deanjstone-hl/skills#42.
 
 on:
   pull_request:

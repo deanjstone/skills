@@ -253,13 +253,13 @@
       "upstreamHash": "3918cf119d2ab4c7a8d5e2e7b8dcb8f7bcdc67d94eabb41677b32fa8f924ca49"
     },
     "handoff": {
-      "computedHash": "23f20673caba9328382bce8231fdea5eee72f262e0657d5cd51dc517bf6346c3",
+      "computedHash": "070c772d94095468c7493a6273075c9b788b2b701608482cd09e46c6437b575d",
       "edited": true,
       "license": {
         "file": "licenses/mattpocock__skills.LICENSE",
         "spdx": "MIT"
       },
-      "localHash": "23f20673caba9328382bce8231fdea5eee72f262e0657d5cd51dc517bf6346c3",
+      "localHash": "070c772d94095468c7493a6273075c9b788b2b701608482cd09e46c6437b575d",
       "ref": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
       "skillPath": "skills/productivity/handoff",
       "source": "mattpocock/skills",
@@ -533,13 +533,13 @@
       "upstreamHash": "f53fc518c0ec1a124dfc2bf70928265779599629e972def2e1e7248a7975db65"
     },
     "principle-minimize-reader-load": {
-      "computedHash": "f9010fa5d57cf9a0ca1788e2b67740dde864a637b4a5a18b06184ef7f3344b1f",
-      "edited": true,
+      "computedHash": "d99df73400ba247640823d4ae30d37f177c207d0baadccad02bbea9a46fdee64",
+      "edited": false,
       "license": {
         "file": "licenses/cursor__plugins__pstack.LICENSE",
         "spdx": "MIT"
       },
-      "localHash": "f9010fa5d57cf9a0ca1788e2b67740dde864a637b4a5a18b06184ef7f3344b1f",
+      "localHash": "d99df73400ba247640823d4ae30d37f177c207d0baadccad02bbea9a46fdee64",
       "ref": "6b0300214a09fd6029cfb7077043125758cd1fd2",
       "skillPath": "pstack/skills/principle-minimize-reader-load",
       "source": "cursor/plugins",
@@ -744,13 +744,13 @@
       "upstreamHash": "96d8b55baafea829d0ec43663c28cc343cc8830d2d2d11c933e8571b0b37ac6b"
     },
     "to-spec": {
-      "computedHash": "e5c430e93d261faba0a83a30203d048216b9d4b988f863d4c8d6cdc3107ddfc2",
+      "computedHash": "64bd3805d5e6ba4d4b747a0d7042c4af88d4c9dbf9ba682043e51aad6db8f072",
       "edited": true,
       "license": {
         "file": "licenses/mattpocock__skills.LICENSE",
         "spdx": "MIT"
       },
-      "localHash": "e5c430e93d261faba0a83a30203d048216b9d4b988f863d4c8d6cdc3107ddfc2",
+      "localHash": "64bd3805d5e6ba4d4b747a0d7042c4af88d4c9dbf9ba682043e51aad6db8f072",
       "ref": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
       "skillPath": "skills/engineering/to-spec",
       "source": "mattpocock/skills",
@@ -772,13 +772,13 @@
       "upstreamHash": "342ca2c99287f9e58e9ee3070d15c43e746d4e8487203df03e0060462a15de69"
     },
     "wayfinder": {
-      "computedHash": "0e01d9d58d9eb776d057a696220536681bb410aaec41a5d91760179f3a596af7",
+      "computedHash": "3660d2de4a861b6ddb7ac88031b50818eeae54a92326800f9ed1438d2ce04946",
       "edited": true,
       "license": {
         "file": "licenses/mattpocock__skills.LICENSE",
         "spdx": "MIT"
       },
-      "localHash": "0e01d9d58d9eb776d057a696220536681bb410aaec41a5d91760179f3a596af7",
+      "localHash": "3660d2de4a861b6ddb7ac88031b50818eeae54a92326800f9ed1438d2ce04946",
       "ref": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
       "skillPath": "skills/engineering/wayfinder",
       "source": "mattpocock/skills",

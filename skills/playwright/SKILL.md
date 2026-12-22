@@ -3,7 +3,8 @@ name: playwright
 description: >
   Browser automation with Playwright: fetching JS-rendered pages, scraping, testing a
   running app in a real browser, verifying Vite workers in isolation. Use when WebFetch
-  returns a login wall or SPA shell. Run the "check it's there" step first.
+  returns a login wall or SPA shell. Install differs per environment: run the "check it's
+  there" step first.
 ---
 
 # Playwright — Browser Automation
@@ -12,12 +13,17 @@ Every script below imports from `${process.env.PLAYWRIGHT_DIR}/index.mjs`. How y
 `PLAYWRIGHT_DIR` depends on the machine — a bare `import 'playwright'` from a scratch script
 fails with `ERR_MODULE_NOT_FOUND` everywhere (ESM ignores global installs and `NODE_PATH`).
 
-## Setup
+## Setup per environment
 
-Pin one Playwright version that matches the browser build you already have cached
-(`ls ~/.cache/ms-playwright`; a `chromium-<revision>` folder names it), so nothing downloads. An
-unpinned install pulls a newer Playwright that wants a browser build that isn't cached. The
-examples below use 1.61.1, which uses revision 1228.
+Pin **1.61.1**: it uses browser revision **1228** (`chromium-1228`,
+`chromium_headless_shell-1228`), which every environment has cached. An unpinned install
+pulls a newer Playwright that wants a browser build that isn't cached.
+
+| Environment | Playwright package | Browser cache |
+|---|---|---|
+| WSL2 | pnpm global 1.61.1 — `playwright` on PATH (`~/.local/share/pnpm/bin/playwright`) | `~/.cache/ms-playwright/` (1228, 1232, 1234, 1243) |
+| homelab | **none** — not on PATH, not in `npm root -g`; use the scratch-dir fallback | `~/.cache/ms-playwright/chromium_headless_shell-1228` |
+| Windows | npm global 1.61.1 in `%APPDATA%\npm\node_modules\playwright` | `%LOCALAPPDATA%\ms-playwright\` (1228) — see that env's own copy of this skill |
 
 ### Check it's there
 
@@ -25,9 +31,9 @@ examples below use 1.61.1, which uses revision 1228.
 command -v playwright && playwright --version; ls ~/.cache/ms-playwright
 ```
 
-A version plus a `*-1228` folder → use the global install. No binary → use a scratch dir.
+`Version 1.61.1` plus a `*-1228` directory → use the WSL2 path. No binary → scratch dir.
 
-### A global install: find its directory from the pnpm bin shim
+### WSL2: read the path from the pnpm bin shim
 
 `npm root -g` / `pnpm root -g` don't point at it. Never `find /` for it:
 
@@ -35,10 +41,10 @@ A version plus a `*-1228` folder → use the global install. No binary → use a
 export PLAYWRIGHT_DIR="$(dirname "$(sed -n 's/^# cmd-shim-target=//p' "$(command -v playwright)")")"
 ```
 
-### No global install: scratch-dir fallback
+### homelab (or any machine without it): scratch-dir fallback
 
-Install locally into a throwaway directory — never globally. Matching the cached revision
-means nothing downloads:
+Install locally into a throwaway directory — never globally. Matching the cached `1228`
+revision means nothing downloads:
 
 ```bash
 mkdir -p /tmp/pw && npm i --prefix /tmp/pw playwright@1.61.1
@@ -154,7 +160,7 @@ the dev server running.
 Write the script to the scratchpad dir, then:
 
 ```bash
-# PLAYWRIGHT_DIR exported per "Setup" above
+# PLAYWRIGHT_DIR exported per "Setup per environment" above
 node /tmp/claude-<session>/scratchpad/playwright-script.mjs
 ```
 
@@ -162,7 +168,7 @@ Scripts must use ES module syntax (`import`) — Playwright exports are ESM.
 
 ## Browser management
 
-With the scratch-dir fallback, prefix these with `npx --prefix /tmp/pw`, since `playwright` isn't on PATH.
+On homelab, prefix these with `npx --prefix /tmp/pw`, since `playwright` isn't on PATH.
 
 ```bash
 playwright install chromium          # install/update Chromium

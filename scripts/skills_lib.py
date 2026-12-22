@@ -13,9 +13,13 @@ DEFAULT_CONFIG = {"privacyCheck": True}
 SOURCE_NAME = "SOURCE"
 SIZE_WARN_BYTES = 8 * 1024
 PRIVATE_MARKERS = (
-    "/mnt/c/Users/",
-    "C:\\Users\\",
-    ".ts.net",
+    "/home/deanj",
+    "Aquila",
+    "homelab",
+    "~/cairn",
+    "~/CORTEX",
+    "argus-config",
+    "deanjstone-hl",
 )
 
 
@@ -79,7 +83,7 @@ def check(root, privacy=None):
     """Return (errors, warnings) for the repo at root.
 
     privacy=None follows skills-config.json (default on); True or False overrides it.
-    The marker screen is on by default; a repo can switch it off in skills-config.json.
+    The marker screen is for repos that publish skills; a private repo can switch it off.
     """
     root = Path(root)
     if privacy is None:
