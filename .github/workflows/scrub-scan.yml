@@ -1,13 +1,14 @@
 name: Scrub scan
 
-# Reusable scan gate for public repositories:
+# Reusable scan gate for public repositories (config#2087, skills/42):
 # runs scripts/scrub-scan.sh against the caller repository using its .gitleaks.toml
 # if present, or the shared scripts/public-safe.gitleaks.toml otherwise.
+# Temporary home until agent-guardrails exists.
 #
 # Caller example:
 #   jobs:
 #     scrub-scan:
-#       uses: deanjstone/skills/.github/workflows/scrub-scan.yml@<commit sha>
+#       uses: deanjstone-hl/skills/.github/workflows/scrub-scan.yml@main
 on:
   workflow_call:
     inputs:
@@ -42,7 +43,7 @@ jobs:
         env:
           # job.workflow_* name the workflow file that defines this job. The github
           # context's workflow_ref names the CALLER on a workflow_call, which fetched the
-          # caller repository and left scripts/scrub-scan.sh missing.
+          # caller repository and left scripts/scrub-scan.sh missing (skills/45).
           TOOLS_REPO: ${{ job.workflow_repository }}
           TOOLS_SHA: ${{ job.workflow_sha }}
         run: |

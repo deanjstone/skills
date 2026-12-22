@@ -4,18 +4,21 @@ description: >
   Plan work too big for one session as a map of decision tickets on the issue tracker, then
   resolve them one at a time. Use for "/wayfinder", "chart a wayfinder map for X", "this
   needs a wayfinder map", "work the next ticket on map #N", "pick up wayfinder ticket #N",
-  "take the frontier ticket", or deferred work with unclear scope.
+  "take the frontier ticket", or deferred work with unclear scope. How-to questions:
+  wayfinder-mechanics.
 ---
 
 A loose idea has arrived, too big for one agent session, and wrapped in fog: the way from here to the **destination** isn't visible yet. Wayfinding is about finding that way, not charging at the destination. This skill charts the way as a **shared map** on the repo's issue tracker, then works its **decision tickets** (questions whose resolution is a decision, not slices of a build to execute) one at a time until the route is clear.
 
 The destination varies per effort, and naming it is the first act of charting: it shapes every ticket. It might be a spec to hand off and iterate on, a decision to lock before planning starts, or a change made in place like a data-structure migration. The map is domain-agnostic: engineering work, course content, whatever fits the shape.
 
+The exact commands, ids and API gotchas for the steps below are kept in the read-only `wayfinder-mechanics` skill.
+
 ## Plan, don't do
 
 Wayfinder is **planning** by default: each ticket resolves a decision, and the map is done when the way is clear, with nothing left to decide before someone goes and does the thing. The pull to just do the work is usually the signal you've reached the edge of the map and it's time to hand off. An effort can override this in its **Notes**, carrying execution into the map itself, but absent that, produce decisions, not deliverables.
 
-When a map clears, hand off to `/to-spec` — it collapses the map's linked decisions into a buildable spec — rather than going straight to `/implement`, unless the effort turned out small enough to skip that collapse. Once the map has no fog (**Not yet specified** is empty) and the dev spec exists, the work it describes is ready to build.
+When a map clears, hand off to `/to-spec` — it collapses the map's linked decisions into a buildable spec — rather than going straight to `/implement`, unless the effort turned out small enough to skip that collapse. Once the map has no fog (**Not yet specified** is empty) and the dev spec exists, the map becomes `mode:afk`: swap its `mode:hitl` label (see `wayfinder-mechanics` §7), so the orchestrator can take its build work.
 
 ## Refer by name
 
@@ -119,7 +122,7 @@ Invoked with a loose idea, by the user or by an agent.
 
 1. **Name the destination.** Call the Skill tool twice, for "grilling" and "domain-modeling", to pin down what this map is finding its way to: the spec, decision, or change. The destination fixes the scope, so it's settled first.
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. **If this surfaces no fog** (the way to the destination is already clear, the whole journey small enough for one session), you don't need a map. Stop and ask the user how they'd like to proceed.
-3. **Create the map** (label `wayfinder:map`, plus any other labels the repo's issue conventions require): Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**.
+3. **Create the map** (label `wayfinder:map`, plus the filing wave (your choice of `wave:w1`, `wave:w2` or `wave:later` with its reason posted as the first comment; default `wave:later`, `wave:w1` in argus-config) and one `mode:*` label, `mode:afk` or `mode:hitl`, on the map and on every ticket, and one `type:` label on every `wayfinder:task` ticket, none on the map, grilling, research or prototype tickets — see `wayfinder-mechanics` §7): Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**.
 4. **Create the tickets you can specify now** as child issues of the map, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Write cross-references in that pass too, with real ids: a placeholder `#<n>` auto-links to an unrelated issue. Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
 5. **Fire the research subagents.** For each `research` ticket you just created, spin up a subagent with a fresh context window that calls the Skill tool with "research" to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket. Push the branch but open no PR: it is never merged.
 6. Stop: charting is one session's work; it hand-resolves nothing.

@@ -1,30 +1,38 @@
 # skills
 
-Agent skills (`SKILL.md`) for coding agents: 66 skills, 59 pinned imports from upstream and 7 written here.
+Agent skills (`SKILL.md`) for coding agents, maintained by Dean Stone.
 
-- **Imported skills** are copied from upstream at a pinned commit and edited only when needed. Each has an entry in `skills-lock.json` (upstream repo, path, commit, content hashes, licence, whether it is edited) and a `SOURCE` note inside its directory. The upstream licence text sits in `licenses/`. Edited imports: `architect`, `arena`, `create-verification-skill`, `diagnosing-bugs`, `explain-interface`, `handoff`, `how`, `i-have-adhd`, `interrogate`, `maintain-verification-skill`, `pr`, `principle-minimize-reader-load`, `reflect`, `spec-review`, `to-spec`, `wayfinder`, `why`, `wizard`.
-- **Authored skills** are written here: `adr`, `archive-project`, `grilling`, `playwright`, `research`, `session-brief` and `tech-evaluation`. They have no lock entry and no `SOURCE` note. They get the same front matter and size checks, and no hash checks.
+Status: seeded. 89 skills: 59 pinned imports from upstream (15 edited: the pstack set adapted to Claude Code and T3, `pr`, `spec-review`, and the owner's private versions of `wayfinder`, `diagnosing-bugs`, `wizard`, `handoff` and `i-have-adhd` merged onto upstream) and 30 authored here, including the skills the owner's orchestrator, memory and host set-up depend on. Eight overlapping skills are folded into six: `claude-handoff` into `handoff`, `context-search` and `cortex-search` into `vault-search`, `github-setup` and `project-init-extended` into `new-project` (now `new-repo`), `grill-with-docs` into `grilling`, `issues` into `backlog-waves`, `ssh-perms-check` into `health-check`; the retired names are not in this repo, and `tests/test_retired_references.py` fails on any skill text that still names one. Nothing installs from this repo yet. Release plumbing is in place; the version history is the repository's own (`v1.0.0` and the issues stay where they are).
+
+**Public, in place.** The repo goes public as the same repository (skills/30), not through a new one: its history, issues, tags, `deploy`, T3 project and local clones all stay. The owner runs one command, `bash scripts/owner-steps/28.sh` (`--dry-run` first), which stores the addresses a skill needs in Bitwarden Secrets Manager, scans every issue and pull request, deletes the `CI_RUNS_ON` variable, flips the visibility and sets the fork approval policy. No private value is in the tree: addresses a skill needs are read at run time from Secrets Manager by key name, `.env.example` lists the names with no value, and `bash scripts/scrub-scan.sh` (gitleaks plus personal-data rules) must report no finding. See `docs/public-cutover.md`.
+
+## What lives here
+
+- **Imported skills**, copied from upstream at a pinned commit, then edited only when needed.
+- **Authored skills**, written here: no lock entry and no `SOURCE` note. They get the same front matter and size checks, and no hash checks.
+
+Each imported skill has an entry in `skills-lock.json` (upstream repo, path, commit, content hashes, licence, whether it is edited) and a `SOURCE` note inside its directory. The upstream licence text sits in `licenses/`.
 
 ## Layout
 
 ```
-skills/<name>/        one skill: SKILL.md plus its files, and SOURCE for an import
+skills/<name>/        one skill: SKILL.md plus its files, and SOURCE
 skills-lock.json      upstream, pinned commit and hashes for every import
 licenses/             upstream licence texts
-docs/diagrams/        one diagram of the import and update flow
-.env.example          placeholders only: nothing here needs an environment variable today
+docs/                 public-cutover.md: where private values live, CI safety, the scrub scan, the public-flip runbook
+.env.example          Secrets Manager key names for private values, no values (`.env` is gitignored)
 .gitleaks.toml        the scrub rules behind scripts/scrub-scan.sh
-scripts/              check.sh, import_skill.py, refresh_lock.py, update_skill.py, check_skills.py, skills_lib.py, scrub-scan.sh, scrub-body-scan.sh
-tests/                unittest tests for the scripts, the workflows and the public-safety rules
+scripts/              check.sh, import_skill.py, refresh_lock.py, check_skills.py, skills_lib.py, scrub-scan.sh, owner-steps/28.sh (the in-place public flip, owner-run)
+tests/                unittest tests for the scripts
 ```
 
 ## Commands
 
-Python 3 and PyYAML; `gh` for imports; `gitleaks` and `jq` for the scrub scan (the scan tests skip without them).
+Python 3 and PyYAML; `gh` for imports; `gitleaks` and `jq` for the scrub scan (the scan and the owner-step tests skip without them).
 
 ```bash
 bash scripts/check.sh                          # the local check: tests, then skills, lock and licences
-                                               # (same as `pnpm run check`; CI runs it too)
+                                               # (same as `pnpm run check`; CI and the Release test job run it)
 bash scripts/scrub-scan.sh                     # gitleaks + personal-data rules over the tree: must print `pass (0 findings)`
 
 # import verbatim at a pinned commit (HEAD is resolved to a SHA)
@@ -51,31 +59,42 @@ python3 scripts/update_skill.py resolve <skill>                      # after fix
 
 ## Settings and CI
 
-- **Private-marker screen**: `check_skills.py` fails a skill whose text holds a marker in `PRIVATE_MARKERS` (`scripts/skills_lib.py`: a Windows user path, a tailnet hostname). It is on by default; a `skills-config.json` with `{"privacyCheck": false}` turns it off, and `--privacy` forces it for one run. The value gate is `scripts/scrub-scan.sh`.
-- **Runners**: every job runs on `ubuntu-latest`. The repo is public, so no job selects a self-hosted runner or reads a runner-selecting variable; `tests/test_public_safe.py` fails on each, and on `pull_request_target` or a secret beyond the read-only `GITHUB_TOKEN` in a workflow a pull request starts.
-- **README guard**: [`readme-guard.yml`](.github/workflows/readme-guard.yml) (logic in [`.github/scripts/readme-guard.sh`](.github/scripts/readme-guard.sh)) runs on every pull request to `main` and every push to `main`. It fails a change that touches `package.json` scripts or `bin`, a workflow, a deploy or install script, an env template or a CLI entry point without touching a README, unless the pull request body or a commit message carries `README: not needed because <reason>`.
-- **Scrub scan**: [`scrub.yml`](.github/workflows/scrub.yml) calls the reusable scan gate hosted here. The rules are `scripts/public-safe.gitleaks.toml` (shared) and `.gitleaks.toml` (repo allowlists: the content hashes in `skills-lock.json`, one example address in the verbatim `mcp-builder` reference). `bash scripts/scrub-scan.sh` runs the same scan locally.
-- **Fork pull requests**: pull-request creation is limited to collaborators.
+- **`skills-config.json`**: `privacyCheck` controls the private-marker screen (the `PRIVATE_MARKERS` list in `scripts/skills_lib.py`: personal paths, hostnames, internal repo names). It is **off here**: the skills cite the owner's private repos and vault paths on purpose, and the screen would fail 60 times. The value gate is `scripts/scrub-scan.sh`. Force the marker screen for one run with `python3 scripts/check_skills.py --privacy` (or `--no-privacy`); with no config file it defaults to on.
+- **Runners**: every job in `check.yml` runs on `ubuntu-latest`. The repo is public, so no job reads `vars.CI_RUNS_ON`, selects a self-hosted runner or homelab runner, or branches on `runner.environment`; `tests/test_public_safe.py` fails on each, and on `pull_request_target` or a secret beyond the read-only `GITHUB_TOKEN` in `check.yml`. `bash scripts/trunk-readiness.sh deanjstone/skills` (argus-config) checks the same rule.
+- **README guard**: [`readme-guard.yml`](.github/workflows/readme-guard.yml) (logic in [`.github/scripts/readme-guard.sh`](.github/scripts/readme-guard.sh), vendored from [argus-config/1147](https://github.com/deanjstone/argus-config/issues/1147)) runs on every push to `main`, always on `ubuntu-latest` (no `CI_RUNS_ON`: it is seconds of work and needs no homelab path). It fails a push that changes `package.json` scripts or `bin`, a workflow, a deploy or install script, an env template or a CLI entry point without touching a README, unless a commit message carries `README: not needed because <reason>`. Change the script in argus-config and re-copy it; do not edit it here.
+- **Scrub scan**: [`scrub.yml`](.github/workflows/scrub.yml) calls the reusable scan gate hosted here. The rules are `scripts/public-safe.gitleaks.toml` (shared) and `.gitleaks.toml` (repo allowlists). `bash scripts/scrub-scan.sh` runs the same scan locally.
 
-## Hosted scan workflows
+## Hosted scan workflows (temporary)
 
-Public repositories call two reusable workflows from here (a public repo cannot call a reusable workflow stored in a private one).
+This repo is the temporary home for the reusable scrub-scan workflows so public repos can call them (a public repo cannot call a reusable workflow stored in a private one). The files move to `agent-guardrails` when it exists ([deanjstone-hl/config#2093](https://github.com/deanjstone-hl/config/issues/2093)).
 
 - [`.github/workflows/scrub-scan.yml`](.github/workflows/scrub-scan.yml) (`workflow_call`): scans a caller's tree with gitleaks and the shared rules. Inputs: optional `config`, `mode` (`head` default).
-- [`.github/workflows/scrub-body-scan.yml`](.github/workflows/scrub-body-scan.yml) (`workflow_call`): post-time backstop that scans issue, PR and comment bodies. Inputs: optional `config`, `alert_user`, `flag_label`.
+- [`.github/workflows/scrub-body-scan.yml`](.github/workflows/scrub-body-scan.yml) (`workflow_call`): post-time backstop that scans issue/PR/comment bodies. Inputs: optional `config`, `alert_user`, `flag_label`.
 
-Both resolve their own scripts from `job.workflow_repository` and `job.workflow_sha`, the workflow file that defines the job, never from the caller, and they fail with a named error rather than fall back to the caller's repository. `github.workflow_ref` names the *caller* on a `workflow_call`, so it cannot be used for this. Pin a caller to a commit:
+Both resolve their own scripts from `job.workflow_repository` and `job.workflow_sha` — the workflow file that defines the job — never from the caller, and they fail with a named error rather than fall back to the caller's repository. `github.workflow_ref` names the *caller* on a `workflow_call`, so it cannot be used for this ([skills/45](https://github.com/deanjstone-hl/skills/issues/45)).
+
+Caller example (scrub scan):
 
 ```yaml
 jobs:
   scrub-scan:
-    uses: deanjstone/skills/.github/workflows/scrub-scan.yml@<commit sha>
+    uses: deanjstone-hl/skills/.github/workflows/scrub-scan.yml@main
 ```
+
+Callers to move to this path: `skills` (this repo, [`.github/workflows/scrub.yml`](.github/workflows/scrub.yml)), `frontend`, and `wiki` (separate repos; update tracked in the issue).
 
 ## Development
 
-Work on a branch off `origin/main` and open a pull request; run `bash scripts/check.sh` before marking it ready, and write the tests first for a change to `scripts/`. Merge with a rebase once every check on the head commit is green; nothing is pushed to `main` directly. Nothing in this repository deploys or releases: a merge to `main` runs the check and stops.
+Branch + PR: work on a branch off `origin/main` in your own worktree, push small commits with `Refs #N` regularly, and open a draft PR on the first push. Run `bash scripts/check.sh` once before marking the PR ready. When `main` moves, rebase onto `origin/main` and push with `--force-with-lease` (your own PR branch only). Merge with `gh pr merge --rebase --delete-branch` once every check on the head SHA is green; never push to `main` directly. Tests first for script changes. `scripts/check.sh` takes the host-wide heavy lock ([argus-config/1506](https://github.com/deanjstone/argus-config/issues/1506)): it re-runs itself through `scripts/heavy-lock.sh`, so only one full check runs at a time on a host, whichever thread or CI job starts it, and it also waits while memory `some avg60` is 10 or more. A queued run prints `waiting for the host lock` and starts when the holder ends; it exits 75 without running once `HEAVY_LOCK_TIMEOUT` (3600 s) passes. `scripts/heavy-lock.sh` and `scripts/heavy-lock.lock` are vendored byte-for-byte from argus-config (its `scripts/sync-heavy-lock.sh` rewrites both; never edit them here), and `tests/test_heavy_lock.py` fails on a copy that no longer matches its lock.
+
+## Releases and the `deploy` branch
+
+- A merge to `main` runs the check. Nothing is deployed or released from it.
+- `deploy` is only ever fast-forwarded to a commit already on `main`, on the owner's approval of a promotion. It is never force-pushed or deleted.
+- No workflow runs on a push to `deploy`: the `Release` workflow, `.releaserc.json`, `scripts/release-needed.sh` and the vendored release scripts in `scripts/ci/` were removed ([config/1979](https://github.com/deanjstone-hl/config/issues/1979)) once the deploy rules retired the release step ([argus-config/1504](https://github.com/deanjstone-hl/argus-config/issues/1504)). A promotion cuts no version and no tag; what is live is the `deploy` head SHA, shown on the ops-hub promotion card. The versions already tagged stay as they are.
+- Nothing is installed on any machine yet: how machines consume the repo is undecided (deanjstone/argus-config#1225).
+- Rollback: the ops hub's Roll back card dispatches the workflows that ran on a push to `deploy`. This repo has none, so there is nothing to dispatch. `tests/test_deploy_rollback.py` fails if one is added without ops-hub's rollback wiring: a `workflow_dispatch` trigger, a job `if:` that allows `refs/tags/v*`, `DEPLOY_ROLLBACK_TAG` set from the tag, and a `scripts/require-deploy-checkout.sh` that accepts it (deanjstone/argus#1179).
 
 ## Licence
 
-Copyright 2026 deanjstone. Apache-2.0 for the original content in this repo: see [`LICENSE`](LICENSE). Imported skills keep their upstream licences: see each skill's `SOURCE` note and `licenses/`.
+MIT for the original content in this repo. Imported skills keep their upstream licences: see each skill's `SOURCE` note and `licenses/`.

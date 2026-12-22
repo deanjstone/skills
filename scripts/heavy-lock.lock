@@ -1,0 +1,5 @@
+# Vendored from deanjstone/argus-config scripts/heavy-lock.sh. Never edit the script here: run
+# scripts/sync-heavy-lock.sh from argus-config against this repo, which rewrites it and this
+# lock. A test of this repo fails on a copy that differs from the sha256 below.
+source deanjstone/argus-config c1ee5e18748a3289fb69adc757aec85b3aed363a
+d32d91dc29c21ed48f347de332211bd097d6cf82a9f84a597d26683fa7027028  heavy-lock.sh

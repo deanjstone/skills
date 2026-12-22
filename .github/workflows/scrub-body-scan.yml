@@ -1,10 +1,10 @@
 name: Scrub body scan
 
-# Reusable post-time backstop for public repositories:
+# Reusable post-time backstop for public repositories (config#2090, skills/42):
 # scans issue, PR and comment bodies via scripts/scrub-body-scan.sh (reading
 # $GITHUB_EVENT_PATH directly as a file, never interpolating body text into a shell
 # command), hides matching comments or flags matching issues/PRs, and alerts the owner.
-# Acts after posting: a backstop, not a gate.
+# Acts after posting: a backstop, not a gate. Temporary home until agent-guardrails exists.
 #
 # Caller example:
 #   on:
@@ -22,7 +22,7 @@ name: Scrub body scan
 #     pull-requests: write
 #   jobs:
 #     scrub-body-scan:
-#       uses: deanjstone/skills/.github/workflows/scrub-body-scan.yml@<commit sha>
+#       uses: deanjstone-hl/skills/.github/workflows/scrub-body-scan.yml@main
 #       with:
 #         alert_user: <github-login>
 on:
@@ -60,7 +60,7 @@ jobs:
         env:
           # job.workflow_* name the workflow file that defines this job. The github
           # context's workflow_ref names the CALLER on a workflow_call, which fetched the
-          # caller repository and left scripts/scrub-scan.sh missing.
+          # caller repository and left scripts/scrub-scan.sh missing (skills/45).
           TOOLS_REPO: ${{ job.workflow_repository }}
           TOOLS_SHA: ${{ job.workflow_sha }}
         run: |

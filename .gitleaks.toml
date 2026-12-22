@@ -1,7 +1,7 @@
-# The scrub rules for this repository: the shared public-safe rules
+# The scrub rules for this repository (skills/27, skills/30): the shared public-safe rules
 # (scripts/public-safe.gitleaks.toml) plus repo-specific allowlists. Run
 # `bash scripts/scrub-scan.sh`; it exits non-zero on a hit and never prints a value.
-# A skill that needs a private value reads it at run time by key name; none is stored here.
+# Private values live in Bitwarden Secrets Manager and are read by name when a skill needs them.
 title = "skills scrub rules"
 
 [extend]

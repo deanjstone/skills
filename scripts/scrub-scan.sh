@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The scrub gate for a public tree:
+# The scrub gate for a public tree (argus-config#1430, config#2087):
 # gitleaks' default rules plus the personal-data rules in scripts/public-safe.gitleaks.toml
 # (tailnet and LAN addresses, tailnet hostnames, email addresses, AU mobile numbers, Cloudflare ids
 # and UUIDs).

@@ -1,9 +1,10 @@
-"""What keeps this repository safe to publish.
+"""What keeps this repository safe to publish (skills/27, skills/30).
 
-The repo is public, so a pull request from a fork runs the workflows on this repository's
-behalf and every file is world-readable. These tests pin the rules: GitHub-hosted runners only,
-nothing that could send a job to a self-hosted runner, no `pull_request_target`, no secret in a
-workflow a pull request starts, and no private value in the tree. GitHub, secure use of Actions: self-hosted runners "should almost never be used for
+The repo goes public in place (scripts/owner-steps/28.sh), so a pull request from a fork runs the
+workflows on this repository's behalf and every file is world-readable. These tests pin the
+rules: GitHub-hosted runners only, nothing that could send a job to the homelab, no
+`pull_request_target`, no secret in a workflow a pull request starts, and no private value in
+the tree. GitHub, secure use of Actions: self-hosted runners "should almost never be used for
 public repositories"; secrets are not passed to workflows started from forks.
 
 Any value that looks private is built at run time, so this file holds none.
@@ -21,6 +22,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+SYNCTHING_SKILL = ROOT / "skills" / "syncthing-pair" / "SKILL.md"
+IP_KEYS = ("wsl", "laptop", "homelab", "iphone")
 HAVE_GITLEAKS = shutil.which("gitleaks") is not None and shutil.which("jq") is not None
 
 
@@ -41,7 +44,7 @@ class WorkflowTests(unittest.TestCase):
     def test_every_job_runs_on_ubuntu_latest_and_only_there(self):
         for path in WORKFLOWS:
             code = code_of(path)
-            self.assertNotRegex(code, r"self-hosted", path.name)
+            self.assertNotRegex(code, r"self-hosted|homelab", path.name)
             runs_on = re.findall(r"(?m)^\s*runs-on:\s*(.+)$", code)
             uses_workflow = re.findall(r"(?m)^\s*uses:\s*\./\.github/workflows/", code)
             # A job that calls a local reusable workflow has no runs-on of its own; the called workflow does.
@@ -57,7 +60,7 @@ class WorkflowTests(unittest.TestCase):
         for path in WORKFLOWS:
             self.assertNotIn("pull_request_target", code_of(path), path.name)
 
-    def test_no_workflow_calls_another_repository_of_the_owner(self):
+    def test_no_action_or_workflow_from_a_private_repository_of_the_owner(self):
         for path in WORKFLOWS:
             uses = re.findall(r"uses:\s*([^\s#]+)", code_of(path))
             self.assertEqual([u for u in uses if u.startswith("deanjstone/")], [], path.name)
@@ -69,7 +72,7 @@ class WorkflowTests(unittest.TestCase):
             secrets = re.findall(r"secrets\.([A-Za-z0-9_]+)", code_of(path))
             self.assertEqual([s for s in secrets if s != "GITHUB_TOKEN"], [], path.name)
             workflow = yaml.safe_load(path.read_text())
-            # A job may read pull requests (the merged-PR lookup); nothing may write.
+            # A job may read pull requests (the merged-PR lookup, argus-config#1788); nothing may write.
             granted = dict(workflow.get("permissions") or {})
             for job in workflow.get("jobs", {}).values():
                 granted.update(job.get("permissions") or {})
@@ -78,17 +81,31 @@ class WorkflowTests(unittest.TestCase):
             )
 
     def test_no_workflow_needs_a_secrets_manager_token(self):
-        # No workflow reads a private value, so none is given a Secrets Manager token.
+        # No workflow reads a private value, so none is given the Secrets Manager token.
         for path in WORKFLOWS:
             self.assertNotIn("BWS_ACCESS_TOKEN", code_of(path), path.name)
 
 
 class PrivateValueTests(unittest.TestCase):
-    def test_env_example_holds_no_value(self):
+    def test_syncthing_pair_names_no_address_but_loopback(self):
+        text = SYNCTHING_SKILL.read_text()
+        addresses = set(re.findall(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", text))
+        self.assertEqual(addresses - {"127.0.0.1"}, set())
+
+    def test_syncthing_pair_reads_each_tailscale_address_from_secrets_manager_by_name(self):
+        text = SYNCTHING_SKILL.read_text()
+        for key in IP_KEYS:
+            self.assertIn(f"syncthing-tailscale-ip-{key}", text)
+        self.assertIn("bws secret list", text)
+
+    def test_env_example_names_the_secrets_manager_keys_and_holds_no_value(self):
         lines = (ROOT / ".env.example").read_text().splitlines()
         assignments = [line for line in lines if line.strip() and not line.lstrip().startswith("#")]
+        self.assertTrue(assignments)
         for line in assignments:
-            self.assertRegex(line, r"^[A-Z][A-Z0-9_]*=$", "a value belongs in a secrets manager, not here")
+            self.assertRegex(line, r"^[A-Z][A-Z0-9_]*=$", "a value belongs in Secrets Manager, not here")
+        named = {m for m in re.findall(r"(?m)^# BWS secret (\S+?):", "\n".join(lines))}
+        self.assertEqual(named, {f"syncthing-tailscale-ip-{key}" for key in IP_KEYS})
 
     def test_dot_env_is_ignored(self):
         ignored = (ROOT / ".gitignore").read_text().split()
