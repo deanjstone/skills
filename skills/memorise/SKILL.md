@@ -212,7 +212,7 @@ from "the call didn't throw"). Four values, four different responses:
   memory is safe — **do not re-write it or hunt for the file.** Tell the user the live
   checkout needs attention; `kb-sync` heals a fork of redundant commits by itself
   within 15 minutes, and a fork it refuses names the blocking paths in
-  `~/.local/state/argus/vault-sync.log`. Before argus#513 this case was reported as
+  `~/.local/state/argus/kb-sync.log`. Before argus#513 this case was reported as
   `written-not-pushed`.
 - **`written-not-pushed`** — committed but not pushed (the result says where; added
   in `argus#293`). **Do not hand-write anything** — the file exists and is committed.
