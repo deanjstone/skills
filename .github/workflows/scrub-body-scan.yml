@@ -22,7 +22,7 @@ name: Scrub body scan
 #     pull-requests: write
 #   jobs:
 #     scrub-body-scan:
-#       uses: deanjstone-hl/skills/.github/workflows/scrub-body-scan.yml@main
+#       uses: deanjstone/skills/.github/workflows/scrub-body-scan.yml@main
 #       with:
 #         alert_user: <github-login>
 on:

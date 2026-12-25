@@ -78,7 +78,7 @@ Caller example (scrub scan):
 ```yaml
 jobs:
   scrub-scan:
-    uses: deanjstone-hl/skills/.github/workflows/scrub-scan.yml@main
+    uses: deanjstone/skills/.github/workflows/scrub-scan.yml@main
 ```
 
 Callers to move to this path: `skills` (this repo, [`.github/workflows/scrub.yml`](.github/workflows/scrub.yml)), `frontend`, and `wiki` (separate repos; update tracked in the issue).

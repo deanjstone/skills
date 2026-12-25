@@ -8,7 +8,7 @@ name: Scrub scan
 # Caller example:
 #   jobs:
 #     scrub-scan:
-#       uses: deanjstone-hl/skills/.github/workflows/scrub-scan.yml@main
+#       uses: deanjstone/skills/.github/workflows/scrub-scan.yml@main
 on:
   workflow_call:
     inputs:
