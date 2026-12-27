@@ -34,6 +34,9 @@ def import_skill(root, *, repo, path, name, ref, spdx, license_text, fetch, lice
     files = fetch(repo, ref, path)
     if "SKILL.md" not in files:
         raise ValueError(f"{repo}:{path} has no SKILL.md at {ref}")
+    refusals = lib.safety_refusals(root, name, files)
+    if refusals:
+        raise ValueError(f"{name} refused by the safety check, nothing written: " + "; ".join(refusals))
     for rel, data in files.items():
         target = dest / rel
         target.parent.mkdir(parents=True, exist_ok=True)

@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import merge_lib
+import skill_safety
 
 LOCK_NAME = "skills-lock.json"
 CONFIG_NAME = "skills-config.json"
@@ -86,9 +87,11 @@ def check(root, privacy=None):
     The marker screen is for repos that publish skills; a private repo can switch it off.
     """
     root = Path(root)
+    config = load_config(root)
     if privacy is None:
-        privacy = load_config(root)["privacyCheck"]
+        privacy = config["privacyCheck"]
     errors, warnings = [], []
+    safety_exceptions = config.get("safetyExceptions", {})
     lock = load_lock(root)
     entries = lock.get("skills", {})
     skills_dir = root / "skills"
@@ -101,6 +104,10 @@ def check(root, privacy=None):
     for skill_dir in dirs:
         name = skill_dir.name
         files = read_dir(skill_dir)
+        exceptions = safety_exceptions.get(name, {})
+        errors.extend(skill_safety.exception_errors(name, exceptions))
+        for finding in skill_safety.apply_exceptions(skill_safety.scan(files), exceptions):
+            errors.append(f"{name}: {finding.render()}")
         skill_md = files.get("SKILL.md")
         if skill_md is None:
             errors.append(f"{name}: missing SKILL.md")
@@ -148,6 +155,12 @@ def check(root, privacy=None):
         if entry.get("status") == "unadapted":
             warnings.append(f"{name}: unadapted import, not ready to use as shipped")
     return errors, warnings
+
+
+def safety_refusals(root, name, files):
+    """Rendered findings the safety rules refuse for a skill's files, after its reasoned exceptions."""
+    exceptions = load_config(root).get("safetyExceptions", {}).get(name, {})
+    return [finding.render() for finding in skill_safety.apply_exceptions(skill_safety.scan(files), exceptions)]
 
 
 def refresh(root, name, adapted=False):
