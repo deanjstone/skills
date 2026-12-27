@@ -69,6 +69,9 @@ def update_skill(root, name, *, fetch, resolve, new_ref=None, new_path=None):
         raise ValueError(f"{name}: upstream {repo}:{path} at {old_ref[:8]} no longer matches the lock's upstreamHash (history rewritten or lock edited); refusing to merge against it")
     theirs = fetch(repo, target, target_path)
     result = merge_lib.merge_files(base, local_files(root, name), theirs)
+    refusals = lib.safety_refusals(root, name, result.files)
+    if refusals:
+        raise ValueError(f"{name}: update refused by the safety check, nothing written: " + "; ".join(refusals))
     write_files(root, name, result.files)
     upstream_hash = lib.hash_files(theirs)
     if result.conflicts:
