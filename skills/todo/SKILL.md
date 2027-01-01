@@ -67,7 +67,8 @@ Determine which repo this TODO belongs to.
 |---|---|
 | budget, budgetbuddy, Up Bank, FIRE, transaction | `deanjstone/budget` |
 | reader, read.myargus, knowledge, myargus, shell app, stockade | `deanjstone/myargus` |
-| atto1, EV tracker | `deanjstone/atto1` |
+| atto1, EV tracker | `deanjstone-hl/atto` |
+| apps, apps repo | `deanjstone/apps` |
 | ios-scripts, scriptable | `deanjstone/scriptable-private` |
 | erto, AQF cert | `audaxworks/erto-apps` |
 | mcp-memory, memory mcp | `deanjstone/argus` |
