@@ -100,7 +100,7 @@ Run the stat commands in `references/ssh-permissions.md` and fold its `✓`/`✗
 Check key repos for commits that haven't been pushed:
 
 ```bash
-for repo in ~/repos/argus ~/repos/myargus ~/repos/stockade ~/repos/atto1; do
+for repo in ~/repos/argus ~/repos/myargus ~/repos/atto ~/repos/apps; do
   [ -d "$repo/.git" ] || continue
   ahead=$(git -C "$repo" rev-list --count @{u}..HEAD 2>/dev/null || echo "?")
   branch=$(git -C "$repo" branch --show-current 2>/dev/null)
@@ -111,7 +111,7 @@ done
 Also report repos with uncommitted changes:
 
 ```bash
-for repo in ~/repos/argus ~/repos/myargus ~/repos/stockade ~/repos/atto1; do
+for repo in ~/repos/argus ~/repos/myargus ~/repos/atto ~/repos/apps; do
   [ -d "$repo/.git" ] || continue
   dirty=$(git -C "$repo" status --porcelain 2>/dev/null | wc -l)
   [ "$dirty" -gt 0 ] && echo "$repo: $dirty uncommitted file(s)"

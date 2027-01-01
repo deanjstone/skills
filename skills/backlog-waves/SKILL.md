@@ -179,7 +179,8 @@ Repo registry (spoken name to repo):
 |---|---|
 | argus / agent-cli / agent-engine / mcp-memory | `deanjstone/argus` |
 | argus-config / claude config / skills | `deanjstone/argus-config` |
-| atto1 / EV tracker | `deanjstone/atto1` |
+| atto1 / EV tracker | `deanjstone-hl/atto` |
+| apps / apps repo | `deanjstone/apps` |
 | budget / budgetbuddy / Up Bank | `deanjstone/budget` |
 | erto / AQF cert | `audaxworks/erto-apps` |
 | homelab / dell | `deanjstone/homelab` |
@@ -194,7 +195,7 @@ in-scope set.
 **Summary** (one `gh` call per repo, then urgent items):
 
 ```bash
-for repo in deanjstone/argus deanjstone/argus-config deanjstone/atto1 deanjstone/budget audaxworks/erto-apps deanjstone/homelab deanjstone/scriptable-private deanjstone/myargus deanjstone/sys-admin; do
+for repo in deanjstone/argus deanjstone/argus-config deanjstone-hl/atto deanjstone/apps deanjstone/budget audaxworks/erto-apps deanjstone/homelab deanjstone/scriptable-private deanjstone/myargus deanjstone/sys-admin; do
   count=$(gh issue list --repo "$repo" --state open --json number -q 'length' 2>/dev/null)
   [ "${count:-0}" -gt 0 ] && echo "$count $repo"
 done | sort -rn
