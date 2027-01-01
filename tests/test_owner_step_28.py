@@ -99,7 +99,10 @@ exit 0
 
 
 def git(cwd, *args):
-    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    # The fixture's commits hold made-up addresses. A machine's global hooks (gitleaks on the staged
+    # diff) would refuse them with no stderr, so the fixture repos ignore the global git config.
+    isolated_env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, env=isolated_env)
     if result.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)}: {result.stderr}")
     return result.stdout.strip()
