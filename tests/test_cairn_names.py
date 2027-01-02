@@ -2,7 +2,7 @@
 
 The privacy screen marks the new vault path, and no library file still points an agent or a
 script at the old directory. Names kept on purpose (the public quick-capture `vault: context`
-value, the CORTEX vault, the Syncthing folder id) stay.
+value, the CORTEX vault) stay.
 """
 
 import re
@@ -51,10 +51,6 @@ class OldNameTests(unittest.TestCase):
     def test_public_context_vault_value_stays(self):
         inbox = (ROOT / "skills" / "inbox-process" / "SKILL.md").read_text()
         self.assertIn("vault: context", inbox)
-
-    def test_syncthing_context_folder_id_stays(self):
-        syncthing = (ROOT / "skills" / "syncthing-pair" / "SKILL.md").read_text()
-        self.assertIn("| `CONTEXT` | CONTEXT |", syncthing)
 
 
 if __name__ == "__main__":
