@@ -21,48 +21,46 @@ Bitwarden Secrets Manager under `syncthing-tailscale-ip-wsl`, `syncthing-tailsca
 Step 0 loads them into `$WSL_IP`, `$LAPTOP_IP`, `$HOMELAB_IP` and `$IPHONE_IP`; every table below
 uses those names.
 
-The tables below are a cache of live state, read 2026-10-17. Full device IDs, the topology
-history and the Tailscale-only posture live in
-[`scripts/syncthing/README.md`](../../scripts/syncthing/README.md). Live config wins over
-this file: Step 0 re-reads it.
+The tables below are illustrative examples. Live config wins over this file: Step 0
+re-reads it from each node.
 
 ---
 
-## Mesh topology (live, 2026-10-17)
+## Mesh topology (example)
 
-Every node runs Syncthing v2.1.2. homelab is the introducer: WSL and LGN5 set
-`introducer="true"` on their entry for homelab.
+The tables below show the shape of a typical mesh. Read the live topology, ports, device
+IDs and folders from each node's `config.xml` in Step 0 before making any edit.
 
 | Node | Service | Config path | GUI | BEP listen |
 |------|---------|-------------|-----|------------|
-| WSL | apt, `syncthing.service` user unit | `~/.local/state/syncthing/config.xml` | `http://127.0.0.1:8385` | `$WSL_IP:22001`, `127.0.0.1:22001` |
-| LGN5 | native `Syncthing` Windows Service (NSSM) | `/mnt/c/Users/deanj/AppData/Local/Syncthing/config.xml` | `http://127.0.0.1:8386` | `default` (`:22000`) |
-| homelab | apt, `syncthing.service` user unit (user `srvr`) | `ssh homelab` → `~/.config/syncthing/config.xml` | `https://$HOMELAB_IP:8384` | `$HOMELAB_IP:22000` |
-| dj15 (iPhone) | SyncTrain app (VaultSync also paired from LGN5) | App UI only | — | outbound only |
+| WSL | apt, `syncthing.service` user unit | `~/.local/state/syncthing/config.xml` | `http://127.0.0.1:<wsl-gui-port>` | `$WSL_IP:<wsl-bep-port>`, `127.0.0.1:<wsl-bep-port>` |
+| LGN5 | native `Syncthing` Windows Service (NSSM) | `/mnt/c/Users/<user>/AppData/Local/Syncthing/config.xml` | `http://127.0.0.1:<win-gui-port>` | `default` (`:22000`) |
+| homelab | apt, `syncthing.service` user unit | `ssh homelab` → `~/.config/syncthing/config.xml` | `https://$HOMELAB_IP:<srv-gui-port>` | `$HOMELAB_IP:22000` |
+| phone (iOS) | SyncTrain app | App UI only | — | outbound only |
 
-## Devices
+## Devices (example)
 
-Use the short name when adding a device. Live configs still carry older names until
-[#161](https://github.com/deanjstone/sys-admin/issues/161) renames them, so match a device
-by its ID prefix, never by its name.
+Use a short name when adding a device, and match existing devices by their 7-character ID
+prefix from Step 0 rather than by display name.
 
-| Name | ID prefix | Live names still in config | Tailscale IP (variable) |
-|------|-----------|----------------------------|--------------|
-| `WSL` | `QZY5U6X` | hostname-style names, differing per node | `$WSL_IP` |
-| `LGN5` | `EJZYLDC` | the laptop's hostname (all nodes) | `$LAPTOP_IP` |
-| `homelab` | `QUTF5GA` | — | `$HOMELAB_IP` |
-| `dj15-SyncTrain` | `LTS4Z7E` | — | `$IPHONE_IP` |
-| `dj15-VaultSync` | `X2ASWHV` | LGN5 config only | `$IPHONE_IP` |
+| Name | Example ID prefix | Tailscale IP (variable) |
+|------|-------------------|-------------------------|
+| `WSL` | `AAAAAAA` | `$WSL_IP` |
+| `LGN5` | `BBBBBBB` | `$LAPTOP_IP` |
+| `homelab` | `CCCCCCC` | `$HOMELAB_IP` |
+| `phone` | `DDDDDDD` | `$IPHONE_IP` |
 
-Only the hosts above are mesh nodes; any other tailnet host is outside the mesh.
+Only the hosts in the live mesh are paired; any other tailnet host is outside the mesh.
 
-## Folders
+## Folders (example)
+
+Read the live folder IDs and peer lists in Step 0. Example layout:
 
 | Folder ID | Label | Shared between |
 |-----------|-------|----------------|
-| `CONTEXT` | CONTEXT | all nodes |
-| `CORTEX` | CORTEX | all nodes |
-| `claude-sessions-wsl2` | claude-sessions (WSL2) | WSL → homelab only (`~/.claude/projects` → `/home/srvr/.argus/remote-sessions/wsl2`) |
+| `notes` | Notes | all nodes |
+| `docs` | Docs | all nodes |
+| `sessions` | Sessions | WSL → homelab only |
 
 ---
 
@@ -91,7 +89,7 @@ for f in r.findall("folder"):
     print("folder", f.get("id"), [x.get("id")[:7] for x in f.findall("device")])
 EOF
 python3 -I /tmp/st-mesh.py ~/.local/state/syncthing/config.xml                          # WSL
-python3 -I /tmp/st-mesh.py /mnt/c/Users/deanj/AppData/Local/Syncthing/config.xml       # LGN5
+python3 -I /tmp/st-mesh.py /mnt/c/Users/<user>/AppData/Local/Syncthing/config.xml       # LGN5
 scp -q /tmp/st-mesh.py homelab:/tmp/ && ssh homelab 'python3 -I /tmp/st-mesh.py ~/.config/syncthing/config.xml; rm /tmp/st-mesh.py'
 ```
 
@@ -122,8 +120,8 @@ ssh homelab "syncthing device-id"      # homelab
 LGN5: ask its REST API, reading the key inside the command:
 
 ```bash
-key=$(grep -oP '(?<=<apikey>)[^<]+' /mnt/c/Users/deanj/AppData/Local/Syncthing/config.xml)
-curl -s -H "X-API-Key: $key" http://127.0.0.1:8386/rest/system/status | \
+key=$(grep -oP '(?<=<apikey>)[^<]+' /mnt/c/Users/<user>/AppData/Local/Syncthing/config.xml)
+curl -s -H "X-API-Key: $key" http://127.0.0.1:<win-gui-port>/rest/system/status | \
   python3 -c "import sys,json; print(json.load(sys.stdin)['myID'])"
 ```
 
@@ -139,17 +137,15 @@ from one of the commands above.
 | Source → Target | Address to use |
 |-----------------|----------------|
 | WSL → LGN5 | `tcp://127.0.0.1:22000` (mirrored networking) |
-| LGN5 → WSL | `tcp://127.0.0.1:22001` (WSL's BEP port) |
+| LGN5 → WSL | `tcp://127.0.0.1:<wsl-bep-port>` (WSL's BEP port) |
 | Any → homelab | `tcp://$HOMELAB_IP:22000` |
-| homelab → WSL | `tcp://$WSL_IP:22001` |
+| homelab → WSL | `tcp://$WSL_IP:<wsl-bep-port>` |
 | homelab → LGN5 | `tcp://$LAPTOP_IP:22000` |
 | Any → iOS | `tcp://$IPHONE_IP:22000` |
 | Any → new remote machine | `tcp://<tailscale-ip>:22000` |
 
 WSL and LGN5 share one network stack, so they reach each other on loopback; every other leg
-uses a Tailscale IP. Give each new peer entry exactly the address above. The existing
-dj15-SyncTrain entries on WSL and LGN5 also carry `dynamic`; leave them as they are, since
-[#161](https://github.com/deanjstone/sys-admin/issues/161) cleans them up.
+uses a Tailscale IP. Give each new peer entry exactly the address above.
 
 ---
 
@@ -171,8 +167,8 @@ edit:
 powershell.exe -NoProfile -Command "(Get-Service Syncthing).Status"   # must print Stopped
 ```
 
-`scripts/syncthing/pair-device.sh` is a shortcut for one case only: re-pairing `wsl2`,
-`windows` or `dj15` onto homelab. Its device list is hardcoded, so it cannot add a new
+`scripts/syncthing/pair-device.sh` is a shortcut for one case only: re-pairing existing
+named peers onto homelab. Its device list is hardcoded, so it cannot add a new
 device. When it fits, run it on homelab: it goes through homelab's REST API with no stop
 needed. Every other case takes the config.xml edit below.
 
@@ -218,12 +214,12 @@ Read the API key inside the command so it never reaches the transcript:
 
 ```bash
 key=$(grep -oP '(?<=<apikey>)[^<]+' ~/.local/state/syncthing/config.xml)
-curl -s -H "X-API-Key: $key" http://127.0.0.1:8385/rest/system/connections | \
+curl -s -H "X-API-Key: $key" http://127.0.0.1:<wsl-gui-port>/rest/system/connections | \
   python3 -c "import sys,json; c=json.load(sys.stdin)['connections']; [print(k[:7],v['connected']) for k,v in c.items()]"
 ```
 
-On homelab use its config path and `https://$HOMELAB_IP:8384` with `curl -sk`; on LGN5,
-its config path and `http://127.0.0.1:8386`.
+On homelab use its config path and `https://$HOMELAB_IP:<srv-gui-port>` with `curl -sk`; on LGN5,
+its config path and `http://127.0.0.1:<win-gui-port>`.
 Allow up to 60 seconds for the initial handshake.
 
 ---
@@ -243,7 +239,7 @@ Syncthing pair complete
 ## Rules
 
 - **Stop the node's Syncthing before editing** its config.xml, confirm it stopped, restart after
-- **Use 127.0.0.1** for WSL↔LGN5 (mirrored networking); WSL's BEP port is 22001
+- **Use 127.0.0.1** for WSL↔LGN5 (mirrored networking); check WSL's BEP port in its `config.xml`
 - **Use Tailscale IPs** for every other peer, never `dynamic`, and read them from Secrets Manager: never paste one into a file in a repo
 - **Match devices by ID prefix**, never by name
 - **Keep the API key and GUI password hash out of output**: read them inside the command
