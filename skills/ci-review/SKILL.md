@@ -125,9 +125,9 @@ fixes:
 - After merge, rerun with `--since <merge date>` and report the before/after numbers. That
   rerun is the verification. The merge alone proves nothing.
 
-A worked example (the 2026-10-10 audit, with the numbers and the fixes that followed) is in
+An illustrative worked example (with fictional repos, numbers and fixes) is in
 [`worked-example.md`](worked-example.md). Read it to calibrate what a full answer looks
-like. Its numbers are history, not current state.
+like.
 
 ## Not this skill
 
