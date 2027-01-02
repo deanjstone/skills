@@ -4,6 +4,9 @@
     "new-repo": {
       "persistence": "authored skill: scaffolds a new project's .claude/settings.json theme file"
     },
+    "provision-server": {
+      "persistence": "authored skill: runs ssh-copy-id during initial server bootstrap"
+    },
     "update-tools": {
       "download-and-run": "authored skill: documents fnm's official curl | bash installer"
     }
