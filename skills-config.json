@@ -1,3 +1,11 @@
 {
-  "privacyCheck": false
+  "privacyCheck": false,
+  "safetyExceptions": {
+    "new-repo": {
+      "persistence": "authored skill: scaffolds a new project's .claude/settings.json theme file"
+    },
+    "update-tools": {
+      "download-and-run": "authored skill: documents fnm's official curl | bash installer"
+    }
+  }
 }
